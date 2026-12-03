@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ФК «Белшина» Бобруйск — Официальный портал</title>
+    <meta
+      name="description"
+      content="Официальный портал футбольного клуба «Белшина» (Бобруйск): автообновляемая турнирная таблица Высшей лиги, матч-центр, основной состав и тренерский штаб, новости, история 1976–2026 и клубный магазин."
+    />
+    <meta property="og:title" content="ФК «Белшина» Бобруйск — Официальный портал" />
+    <meta
+      property="og:description"
+      content="Официальный портал футбольного клуба «Белшина» (Бобруйск): автообновляемая турнирная таблица Высшей лиги, матч-центр, основной состав и тренерский штаб, новости, история 1976–2026 и клубный магазин."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Oswald:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <!-- Full-Bleed Atmospheric Spartak Bobruisk Stadium Backdrop -->
+    <div class="stadium-backdrop" aria-hidden="true">
+      <img
+        id="stadium-backdrop-img"
+        class="stadium-backdrop-img"
+        src="/assets/aistudio/fon_38a11cdf.jpg"
+        alt=""
+        referrerpolicy="no-referrer"
+      />
+      <div class="stadium-backdrop-scrim"></div>
+    </div>
+
+    <!-- Ambient 3D Particles Canvas -->
+    <div id="stage" aria-hidden="true"></div>
+
+    <!-- Scroll Progress Indicator -->
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div id="scroll-progress-bar" class="scroll-progress-bar"></div>
+    </div>
+
+    <!-- Redesigned FC Belshina Cinematic Startup Splash -->
+    <section id="intro-splash" class="intro-splash" aria-label="Заставка ФК Белшина">
+      <canvas id="intro-canvas"></canvas>
+      <div class="intro-copy">
+        <div class="intro-kicker">1976 — 2026 · 50 ЛЕТ КЛУБУ</div>
+        <h2 class="intro-title">ФК «БЕЛШИНА»</h2>
+        <p class="intro-subtitle">Бобруйск · Стадион «Спартак» · Высшая лига Беларуси</p>
+      </div>
+      <button id="btn-skip-intro" class="intro-skip-btn" type="button">Пропустить</button>
+      <div class="intro-progress-track" aria-hidden="true">
+        <div id="intro-progress-bar" class="intro-progress-bar"></div>
+      </div>
+    </section>
+
+    <!-- Fixed 3-Zone Header with Hover-Enlarging 3D HD Belshina Emblem -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#/home" class="brand-link" data-nav-page="home" aria-label="ФК Белшина — Главная">
+          <div id="brand-emblem-3d" class="brand-emblem-3d" aria-hidden="true"></div>
+          <div class="brand-text">
+            <span class="brand-name">ФК «БЕЛШИНА»</span>
+            <span class="brand-sub">Бобруйск · Осн. 1976</span>
+          </div>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Основная навигация">
+          <a href="#/home" class="nav-link is-active" data-nav-page="home">Главная</a>
+          <a href="#/news" class="nav-link" data-nav-page="news">Новости</a>
+          <a href="#/history" class="nav-link" data-nav-page="history">История</a>
+          <a href="#/store" class="nav-link" data-nav-page="store">Магазин</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="btn-replay-intro" type="button" class="btn-topbar-ghost">Заставка</button>
+          <button
+            id="btn-mobile-menu"
+            type="button"
+            class="btn-mobile-menu"
+            aria-label="Открыть меню"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-drawer" class="mobile-drawer" hidden aria-label="Мобильное меню">
+      <a href="#/home" class="nav-link" data-nav-page="home">Главная</a>
+      <a href="#/news" class="nav-link" data-nav-page="news">Новости</a>
+      <a href="#/history" class="nav-link" data-nav-page="history">История</a>
+      <a href="#/store" class="nav-link" data-nav-page="store">Магазин</a>
+    </nav>
+
+    <!-- Main SPA Portal -->
+    <main class="portal-main">
+      <!-- ═══════════════════════════ PAGE: HOME ═══════════════════════════ -->
+      <div id="page-home" class="page-view" data-page="home">
+        <section id="hero" class="hero-section">
+          <div class="container">
+            <div class="hero-top-grid">
+              <div>
+                <div class="hero-meta-line">
+                  <span>Высшая лига Беларуси</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Бобруйск · Стадион «Спартак»</span>
+                  <span aria-hidden="true">·</span>
+                  <span>50 лет (1976–2026)</span>
+                </div>
+                <h1 class="hero-headline">
+                  <span class="mask-clip">
+                    <span class="mask-inner" data-hero-letters="white">Футбольный клуб</span>
+                  </span>
+                  <br />
+                  <span class="mask-clip">
+                    <span class="mask-inner accent-crimson" data-hero-letters="crimson">«Белшина»</span>
+                  </span>
+                </h1>
+              </div>
+
+              <div class="hero-lead-col">
+                <p class="hero-lead">
+                  Официальный цифровой портал бобруйской «Белшины» — чемпиона Беларуси 2001 года и
+                  трёхкратного обладателя Кубка страны. Автоматически обновляемая таблица Высшей лиги,
+                  матч-центр, основной состав и живая 50-летняя летопись красно-чёрных.
+                </p>
+                <div class="hero-cta-row">
+                  <a href="#match-center" class="btn-primary" id="btn-scroll-matchcenter">
+                    Матч-центр и таблица
+                  </a>
+                  <a href="#/store" class="btn-outline" data-nav-page="store">Магазин формы</a>
+                </div>
+                <div class="hero-source-note">
+                  <span class="hero-source-label">Официальные данные:</span>
+                  <a
+                    href="https://fcbelshina.by/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hero-source-link"
+                  >
+                    fcbelshina.by
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-masthead-stage" aria-hidden="true">
+              <div class="big-word" id="big-word">
+                <i>Б</i><i>Е</i><i>Л</i><i>Ш</i><i>И</i><i>Н</i><i>А</i>
+              </div>
+            </div>
+
+            <div id="hero-highlights-grid" class="hero-highlights-grid"></div>
+          </div>
+        </section>
+
+        <!-- Match Center & Auto-Updating Standings -->
+        <section id="match-center" class="portal-section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <div class="section-kicker">Высшая лига · Сезон 2026</div>
+                <h2 class="section-title">Матч-центр и турнирная таблица</h2>
+                <p class="section-subtitle">
+                  Таблица Высшей лиги Беларуси и календарь матчей «Белшины» автоматически проверяют и
+                  подтягивают обновления по источнику Google.
+                </p>
+              </div>
+            </div>
+
+            <article id="next-match-card" class="match-announce-card"></article>
+
+            <div class="matchcenter-split">
+              <div class="standings-card">
+                <div class="panel-top-row">
+                  <div>
+                    <h3 class="panel-title">Турнирная таблица</h3>
+                    <div id="standings-submeta" class="panel-submeta">Высшая лига Беларуси 2026</div>
+                  </div>
+                </div>
+
+                <div id="standings-sync-bar" class="sync-live-bar"></div>
+
+                <div class="standings-table-wrap">
+                  <table class="standings-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Команда</th>
+                        <th>И</th>
+                        <th>В</th>
+                        <th>Н</th>
+                        <th>П</th>
+                        <th>Мячи</th>
+                        <th>О</th>
+                      </tr>
+                    </thead>
+                    <tbody id="standings-tbody"></tbody>
+                  </table>
+                </div>
+
+                <div class="standings-legend">
+                  <span class="legend-item"><span class="legend-bar is-champions"></span>1 — Лига чемпионов</span>
+                  <span class="legend-item"><span class="legend-bar is-europe"></span>2–3 — Лига конференций</span>
+                  <span class="legend-item"><span class="legend-bar is-playoff"></span>14 — Стыковые матчи</span>
+                  <span class="legend-item"><span class="legend-bar is-releg"></span>15–16 — Выбывание</span>
+                </div>
+
+                <div id="standings-sources" class="standings-sources"></div>
+              </div>
+
+              <div class="calendar-card">
+                <div class="panel-top-row">
+                  <div>
+                    <h3 class="panel-title">Матчи «Белшины»</h3>
+                    <div class="panel-submeta">Результаты и расписание</div>
+                  </div>
+                  <div class="filter-bar">
+                    <button type="button" class="filter-btn is-active" data-calendar-filter="all">
+                      Все
+                    </button>
+                    <button type="button" class="filter-btn" data-calendar-filter="finished">
+                      Сыгранные
+                    </button>
+                    <button type="button" class="filter-btn" data-calendar-filter="upcoming">
+                      Ближайшие
+                    </button>
+                  </div>
+                </div>
+                <div id="calendar-list" class="calendar-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Squad 3D Flip Carousel & Coaching Staff -->
+        <section id="squad" class="portal-section squad-section">
+          <div class="container">
+            <div class="squad-header">
+              <div>
+                <div class="section-kicker">Основной состав · Сезон 2026</div>
+                <h2 class="section-title">Команда и тренерский штаб</h2>
+                <p class="section-subtitle">
+                  Перелистывайте 3D-карточки игроков мышью, стрелками или перетаскиванием.
+                </p>
+              </div>
+              <div class="carousel-controls-bar">
+                <div class="carousel-counter mono-num">
+                  <span id="carousel-current">01</span>
+                  <span class="carousel-counter-sep">/</span>
+                  <span id="carousel-total">24</span>
+                </div>
+                <button
+                  id="btn-autoplay"
+                  type="button"
+                  class="btn-outline btn-autoplay"
+                  aria-pressed="true"
+                >
+                  <span id="autoplay-label">Авто: вкл</span>
+                </button>
+                <div class="carousel-arrows">
+                  <button
+                    id="btn-prev-player"
+                    type="button"
+                    class="btn-circle"
+                    aria-label="Предыдущий игрок"
+                  >
+                    ←
+                  </button>
+                  <button
+                    id="btn-next-player"
+                    type="button"
+                    class="btn-circle"
+                    aria-label="Следующий игрок"
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="squad-toolbar filter-bar">
+              <button type="button" class="filter-btn is-active" data-squad-filter="all">
+                Все линии
+              </button>
+              <button type="button" class="filter-btn" data-squad-filter="Вратарь">Вратари</button>
+              <button type="button" class="filter-btn" data-squad-filter="Защитник">
+                Защитники
+              </button>
+              <button type="button" class="filter-btn" data-squad-filter="Полузащитник">
+                Полузащитники
+              </button>
+              <button type="button" class="filter-btn" data-squad-filter="Нападающий">
+                Нападающие
+              </button>
+            </div>
+
+            <div class="carousel-progress-shell">
+              <div class="carousel-progress-track">
+                <div id="carousel-progress-fill" class="carousel-progress-fill"></div>
+              </div>
+              <div id="carousel-dots" class="carousel-dots" role="tablist"></div>
+            </div>
+
+            <div class="player-showcase-grid">
+              <div
+                id="player-viewport"
+                class="player-viewport"
+                tabindex="0"
+                aria-label="Интерактивная 3D карусель игроков ФК Белшина"
+              >
+                <button
+                  id="deck-card-prev"
+                  type="button"
+                  class="player-deck-ghost is-prev"
+                  aria-label="Предыдущая карточка"
+                ></button>
+                <button
+                  id="deck-card-next"
+                  type="button"
+                  class="player-deck-ghost is-next"
+                  aria-label="Следующая карточка"
+                ></button>
+
+                <article id="player-card-3d" class="player-card-3d">
+                  <div id="player-card-sheen" class="player-card-sheen" aria-hidden="true"></div>
+                  <div id="player-plate" class="player-plate"></div>
+                  <div class="player-card-footer">
+                    <span class="drag-hint">Потяните карточку влево / вправо</span>
+                    <button id="btn-flip-next-inline" type="button" class="btn-inspect-inline">
+                      Следующий игрок →
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <aside class="player-dossier">
+                <div class="dossier-head">
+                  <span id="dossier-number" class="dossier-number mono-num">17</span>
+                  <div>
+                    <div id="dossier-role" class="dossier-role">Защитник</div>
+                    <h3 id="dossier-name" class="dossier-name">
+                      <span class="mask-clip"><span class="mask-inner">Болотников Кирилл</span></span>
+                    </h3>
+                  </div>
+                </div>
+                <div id="dossier-cards" class="dossier-cards"></div>
+                <div class="dossier-actions">
+                  <button id="btn-dossier-prev" type="button" class="btn-outline">← Назад</button>
+                  <button id="btn-dossier-next" type="button" class="btn-primary">
+                    Следующий игрок →
+                  </button>
+                </div>
+              </aside>
+            </div>
+
+            <div style="margin-top: 44px">
+              <div class="section-kicker">fcbelshina.by · Тренеры</div>
+              <h3 class="panel-title">Тренерский штаб ФК «Белшина»</h3>
+              <div id="coaching-staff-grid" class="coaching-staff-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Home Six Eras & Latest News Preview -->
+        <section class="portal-section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <div class="section-kicker">Летопись Бобруйска · 1922–2026</div>
+                <h2 class="section-title">Шесть эпох ФК «Белшина»</h2>
+              </div>
+              <a href="#/history" class="btn-outline" data-nav-page="history">Полная история →</a>
+            </div>
+            <div id="home-chronicle-grid" class="chronicle-facts-grid"></div>
+
+            <div class="section-header home-news-subhead">
+              <div>
+                <div class="section-kicker">Пресс-служба клуба</div>
+                <h2 class="section-title section-title-sub">Последние новости</h2>
+              </div>
+              <a href="#/news" class="btn-primary" data-nav-page="news">Все новости и умный поиск →</a>
+            </div>
+            <div id="home-news-grid" class="news-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ═══════════════════════════ PAGE: NEWS ═══════════════════════════ -->
+      <div id="page-news" class="page-view" data-page="news" hidden>
+        <section class="subpage-hero">
+          <div class="container">
+            <div class="subpage-banner">
+              <div class="section-kicker">Пресс-служба · fcbelshina.by/novosti/</div>
+              <h1 class="section-title">Новости ФК «Белшина»</h1>
+              <p class="section-subtitle">
+                Официальные клубные события, отчёты о матчах Высшей лиги, новости женской команды и
+                смысловой поиск по всему порталу на базе Gemini Embedding 2.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="portal-section" style="padding-top: 12px">
+          <div class="container">
+            <!-- Smart Semantic Search Bar (gemini-embedding-2) -->
+            <div class="semantic-search-bar">
+              <div class="semantic-search-head">
+                <span class="semantic-search-title">Умный поиск по клубу</span>
+                <span class="semantic-search-badge">Gemini Embedding 2 · Смысловое ранжирование</span>
+              </div>
+              <form id="semantic-search-form" class="semantic-search-form">
+                <input
+                  id="semantic-search-input"
+                  class="semantic-search-input"
+                  type="text"
+                  placeholder="Например: «кто выиграл золотой дубль 2001», «защитники», «победа над Барановичами», «футболка»…"
+                />
+                <button type="submit" class="btn-primary">Найти по смыслу</button>
+                <button type="button" id="btn-clear-semantic" class="btn-outline">Сбросить</button>
+              </form>
+              <div id="semantic-search-status" class="semantic-status-note"></div>
+              <div id="semantic-results-grid" class="semantic-results-grid"></div>
+            </div>
+
+            <div class="news-page-controls">
+              <div class="filter-bar">
+                <button type="button" class="filter-btn is-active" data-news-filter="all">
+                  Все новости
+                </button>
+                <button type="button" class="filter-btn" data-news-filter="club">Клуб</button>
+                <button type="button" class="filter-btn" data-news-filter="matches">Матчи</button>
+                <button type="button" class="filter-btn" data-news-filter="women">
+                  Женская команда
+                </button>
+              </div>
+            </div>
+
+            <div id="news-page-grid" class="news-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ═══════════════════════════ PAGE: HISTORY ═══════════════════════════ -->
+      <div id="page-history" class="page-view" data-page="history" hidden>
+        <section class="subpage-hero">
+          <div class="container">
+            <div class="subpage-banner">
+              <div class="section-kicker">1976 — 2026 · Полвека большого футбола в Бобруйске</div>
+              <h1 class="section-title">История ФК «Белшина»</h1>
+              <p class="section-subtitle">
+                От бобруйского «Шинника» и двух чемпионств БССР до исторического золотого дубля 2001
+                года, трёх Кубков Беларуси, матчей в Лиге чемпионов УЕФА и юбилейного 50-го сезона.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="portal-section" style="padding-top: 12px">
+          <div class="container">
+            <div class="section-kicker">Хронология названий</div>
+            <div id="history-name-timeline" class="name-timeline"></div>
+
+            <div class="section-kicker">Трофеи и достижения</div>
+            <div id="history-honors-grid" class="honors-grid"></div>
+
+            <div class="section-kicker">Шесть глав истории</div>
+            <div id="history-eras-list" class="eras-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ═══════════════════════════ PAGE: STORE ═══════════════════════════ -->
+      <div id="page-store" class="page-view" data-page="store" hidden>
+        <section class="subpage-hero">
+          <div class="container">
+            <div class="subpage-banner">
+              <div class="section-kicker">Официальная атрибутика · 3D-витрина</div>
+              <h1 class="section-title">Магазин ФК «Белшина»</h1>
+              <p class="section-subtitle">
+                Интерактивная 3D-витрина комплектов формы (пример коллекции) с возможностью выбора
+                размера и оформления заявки на самовывоз в Бобруйске.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="portal-section" style="padding-top: 12px">
+          <div class="container">
+            <div class="store-showcase-grid">
+              <div class="store-3d-shell">
+                <div id="store-3d-stage" class="store-3d-stage"></div>
+                <div class="store-3d-hint">Перетащите мышью для вращения · Кликните по форме</div>
+              </div>
+              <aside id="kit-inspector" class="kit-inspector-card"></aside>
+            </div>
+
+            <div id="store-kit-selector" class="store-kit-selector"></div>
+            <div id="store-shop-meta" class="store-shop-meta-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ═══════════════════════════ PAGE: ADMIN ═══════════════════════════ -->
+      <div id="page-admin" class="page-view" data-page="admin" hidden>
+        <section class="admin-section">
+          <div class="container">
+            <div id="admin-root"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Editorial Article / History Modal -->
+    <div id="editorial-modal" class="editorial-modal" hidden role="dialog" aria-modal="true">
+      <div class="editorial-modal-dialog">
+        <button id="btn-modal-close" type="button" class="btn-modal-close" aria-label="Закрыть">
+          ×
+        </button>
+        <div id="editorial-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="portal-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <h3 class="footer-brand-title">ФК «Белшина» Бобруйск</h3>
+            <p class="footer-brand-desc">
+              Основан в 1976 году. Чемпион Беларуси 2001 года, трёхкратный обладатель Кубка Беларуси
+              (1997, 1999, 2001). Юбилейный 50-й сезон.
+            </p>
+          </div>
+          <div>
+            <div class="footer-col-title">Стадион и контакты</div>
+            <div id="footer-contacts" class="footer-contacts"></div>
+          </div>
+          <div>
+            <div class="footer-col-title">Официальные ресурсы</div>
+            <div id="footer-socials" class="footer-socials"></div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span id="footer-secret-admin-trigger" style="cursor: default">
+            © 1976–2026 ФК «Белшина» (Бобруйск). Все права защищены.
+          </span>
+          <span>Высшая лига Беларуси · Стадион «Спартак»</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/index.ts"></script>
+  </body>
+</html>

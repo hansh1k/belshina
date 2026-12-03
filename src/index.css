@@ -1,0 +1,333 @@
+@import './styles/tokens.css';
+@import './styles/layout.css';
+@import './styles/sections.css';
+@import './styles/pages.css';
+@import './styles/admin.css';
+
+/* ── Belshina Additions: News Page, Semantic Search, XR/3D Museum & Genie World ── */
+.news-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.semantic-search-bar {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--crimson);
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.semantic-search-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.semantic-search-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.semantic-search-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--crimson);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.semantic-search-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.semantic-search-input {
+  flex: 1 1 260px;
+  background: rgba(11, 10, 12, 0.88);
+  border: 1px solid var(--border-strong);
+  color: #ffffff;
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+}
+
+.semantic-search-input:focus {
+  outline: none;
+  border-color: var(--crimson);
+}
+
+.semantic-results-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.semantic-result-card {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.22s ease, transform 0.25s var(--ease-editorial);
+}
+
+.semantic-result-card:hover {
+  border-color: var(--crimson);
+  transform: translateY(-2px);
+}
+
+.semantic-result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--crimson);
+  text-transform: uppercase;
+}
+
+.semantic-result-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: #ffffff;
+  margin: 0 0 6px;
+}
+
+.semantic-result-snippet {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.semantic-status-note {
+  margin-top: 12px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.semantic-status-note.is-error {
+  color: #ff6b81;
+}
+
+/* Standings zone badges for Belarus Premier League (16 teams) */
+.legend-bar.is-champions {
+  background: #f5b942;
+}
+.legend-bar.is-europe {
+  background: #38bdf8;
+}
+.standings-table tr.zone-champions td:first-child {
+  box-shadow: inset 3px 0 0 #f5b942;
+}
+.standings-table tr.zone-europe td:first-child {
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+.standings-table tr.is-belshina-row,
+.admin-edit-table tr.is-belshina-row {
+  background: rgba(227, 24, 55, 0.17);
+}
+.standings-table tr.is-belshina-row td {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.table-club-crest-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.table-club-crest-svg {
+  width: 22px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.sync-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.sync-live-bar a {
+  color: var(--crimson);
+  text-decoration: underline;
+}
+
+/* Store Order Reservation Form */
+.store-order-box {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.store-order-box h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.size-chip {
+  cursor: pointer;
+}
+
+.size-chip.is-selected {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
+/* Fullscreen Interactive 3D / XR Trophy Museum & Genie 4 World Overlay */
+.immersive-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #08070a;
+  display: flex;
+  flex-direction: column;
+}
+
+.immersive-overlay[hidden] {
+  display: none !important;
+}
+
+.immersive-topbar {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.immersive-topbar > * {
+  pointer-events: auto;
+}
+
+.immersive-badge {
+  background: rgba(14, 12, 16, 0.92);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--crimson);
+  padding: 10px 16px;
+}
+
+.immersive-badge-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--crimson);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.immersive-badge-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.immersive-canvas-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+}
+
+.immersive-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050507;
+}
+
+.immersive-bottom-dock {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(920px, 94vw);
+  z-index: 20;
+  background: rgba(14, 12, 16, 0.94);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--crimson);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.28s var(--ease-editorial);
+}
+
+.immersive-bottom-dock.is-collapsed {
+  transform: translate(-50%, calc(100% + 26px));
+}
+
+.immersive-dock-toggle {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 12, 16, 0.94);
+  border: 1px solid var(--border-strong);
+  border-bottom: none;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 6px 14px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.immersive-dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.immersive-mode-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.immersive-status-line {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.immersive-status-line.is-error {
+  color: #ff6b81;
+}
