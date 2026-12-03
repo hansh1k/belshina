@@ -596,7 +596,7 @@
   margin-top: 8px;
 }
 
-/* ── Intro Splash Cinema Overlay (Dark Obsidian, Zero Circle) ─────────────── */
+/* ── Intro Splash Cinema Overlay (Dark Obsidian, Zero Circle — lidafc Style) ─ */
 .intro-splash {
   position: fixed;
   inset: 0;
@@ -628,10 +628,10 @@
 .intro-copy {
   position: fixed;
   left: 50%;
-  bottom: 11%;
+  bottom: 9.5%;
   transform: translateX(-50%);
   text-align: center;
-  width: min(92vw, 720px);
+  width: min(92vw, 760px);
   pointer-events: none;
 }
 
@@ -642,6 +642,11 @@
   text-transform: uppercase;
   color: var(--crimson);
   font-weight: 700;
+  opacity: 0;
+}
+
+.intro-splash.is-active .intro-kicker {
+  animation: introTextRise 0.7s var(--ease-editorial) 0.35s both;
 }
 
 .intro-title {
@@ -653,12 +658,33 @@
   text-transform: uppercase;
   color: #ffffff;
   line-height: 1.04;
+  opacity: 0;
+}
+
+.intro-splash.is-active .intro-title {
+  animation: introTextRise 0.78s var(--ease-editorial) 0.48s both;
 }
 
 .intro-subtitle {
   margin: 0;
   font-size: 0.96rem;
   color: rgba(255, 255, 255, 0.72);
+  opacity: 0;
+}
+
+.intro-splash.is-active .intro-subtitle {
+  animation: introTextRise 0.72s var(--ease-editorial) 0.62s both;
+}
+
+@keyframes introTextRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .intro-skip-btn {

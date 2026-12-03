@@ -16,7 +16,7 @@ import {
   setupScrollProgressBar,
 } from './ui/animations.ts';
 import {
-  CUSTOM_BELSHINA_CREST_ORIG_PATH,
+  CUSTOM_BELSHINA_CREST_HD_PATH,
   CUSTOM_STADIUM_BG_PATH,
   FALLBACK_STADIUM_BG_URL,
   resolveImageWithFallback,
@@ -54,13 +54,13 @@ async function bootstrap(): Promise<void> {
   stageHost.classList.add('is-live');
 
   const emblemHost = document.getElementById('brand-emblem-3d')!;
-  const topLeftEmblem = new TopLeftEmblem3D(emblemHost, CUSTOM_BELSHINA_CREST_ORIG_PATH);
+  const topLeftEmblem = new TopLeftEmblem3D(emblemHost, CUSTOM_BELSHINA_CREST_HD_PATH);
   topLeftEmblem.setReducedMotion(prefersReducedMotion);
 
   // Core state store & UI controllers
   const store = new SiteContentStore();
   const modal = new ModalController();
-  const matchCenter = new MatchCenterController(store, CUSTOM_BELSHINA_CREST_ORIG_PATH);
+  const matchCenter = new MatchCenterController(store, CUSTOM_BELSHINA_CREST_HD_PATH);
   const playerCarousel = new PlayerCarousel(store);
   playerCarousel.setReducedMotion(prefersReducedMotion);
 
@@ -104,17 +104,19 @@ async function bootstrap(): Promise<void> {
   pagesController.setReducedMotion(prefersReducedMotion);
   adminController = new AdminPanelController(store);
 
-  // Cinematic FC Belshina Startup Splash
-  const introSplash = new IntroSplashController(CUSTOM_BELSHINA_CREST_ORIG_PATH, () => {
+  // Clean Cinematic FC Belshina Startup Splash
+  const introSplash = new IntroSplashController(CUSTOM_BELSHINA_CREST_HD_PATH, () => {
     playIntroChoreography(prefersReducedMotion);
   });
   introSplash.setReducedMotion(prefersReducedMotion);
 
-  // Upgrade crest to high-definition transparent silhouette once ready
+  // Verify HD transparent crest asset availability (falls back cleanly if missing)
   void resolveTransparentHdCrest().then((hdUrl) => {
-    topLeftEmblem.setCrestTexture(hdUrl);
-    matchCenter.setBelshinaCrestUrl(hdUrl);
-    introSplash.setCrestUrl(hdUrl);
+    if (hdUrl !== CUSTOM_BELSHINA_CREST_HD_PATH) {
+      topLeftEmblem.setCrestTexture(hdUrl);
+      matchCenter.setBelshinaCrestUrl(hdUrl);
+      introSplash.setCrestUrl(hdUrl);
+    }
   });
 
   // Subscribe all controllers to store updates (including automatic Google standings updates)

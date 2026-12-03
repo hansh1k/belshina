@@ -1,66 +1,115 @@
-interface EmberParticle {
+interface IntroEmber {
   x: number;
   y: number;
   vx: number;
   vy: number;
   size: number;
   alpha: number;
-  isGold: boolean;
   phase: number;
+  isCrimson: boolean;
+}
+
+const TOTAL_DURATION_MS = 3800;
+
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function easeOutCubic(t: number): number {
+  const k = 1 - clamp01(t);
+  return 1 - k * k * k;
+}
+
+function easeInOutCubic(t: number): number {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
 /**
- * Redesigned cinematic startup splash screen for FC Belshina (Bobruisk · 1976–2026).
- * Features nocturnal stadium floodlight cones in crimson & championship gold,
- * rising embers, and the HD transparent Belshina shield crest.
+ * Full-screen cinematic club intro splash for FC Belshina matching the reference `lidafc` intro:
+ * - Deep nocturnal stadium obsidian canvas (#0b0a0c)
+ * - Soft crimson & white stadium floodlight sweeps
+ * - Expanding horizontal architectural axis line
+ * - Floating crimson & silver-white sparks
+ * - Crisp 1024x1024 HD Belshina crest revealing directly on its transparent silhouette
+ *   with ZERO surrounding circle/square frame and a glossy diagonal sheen clipped strictly
+ *   to the shield's own alpha via `source-atop`.
  */
 export class IntroSplashController {
-  private readonly splashEl: HTMLElement;
+  private readonly rootEl: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D;
-  private readonly progressBar: HTMLElement;
-  private readonly skipBtn: HTMLButtonElement;
+  private readonly ctx: CanvasRenderingContext2D | null;
+  private readonly progressBar: HTMLElement | null;
+  private readonly skipBtn: HTMLButtonElement | null;
   private readonly onComplete: () => void;
 
-  private crestImg: HTMLImageElement | null = null;
-  private embers: EmberParticle[] = [];
+  private crestOffscreen: HTMLCanvasElement | null = null;
+  private sheenScratch: HTMLCanvasElement | null = null;
+  private embers: IntroEmber[] = [];
+  private active = false;
+  private startTime = 0;
   private rafId: number | null = null;
-  private startMs = 0;
-  private readonly durationMs = 3100;
-  private finished = false;
   private reducedMotion = false;
+  private width = 1280;
+  private height = 720;
 
   private boundResize: () => void;
   private boundKeyDown: (e: KeyboardEvent) => void;
+  private boundCanvasClick: () => void;
 
   constructor(crestUrl: string, onComplete: () => void) {
-    this.splashEl = document.getElementById('intro-splash')!;
+    this.rootEl = document.getElementById('intro-splash')!;
     this.canvas = document.getElementById('intro-canvas') as HTMLCanvasElement;
-    this.ctx = this.canvas.getContext('2d')!;
-    this.progressBar = document.getElementById('intro-progress-bar')!;
-    this.skipBtn = document.getElementById('btn-skip-intro') as HTMLButtonElement;
+    this.ctx = this.canvas.getContext('2d');
+    this.progressBar = document.getElementById('intro-progress-bar');
+    this.skipBtn = document.getElementById('btn-skip-intro') as HTMLButtonElement | null;
     this.onComplete = onComplete;
 
     this.setCrestUrl(crestUrl);
 
     this.boundResize = () => this.resize();
     this.boundKeyDown = (e: KeyboardEvent) => {
-      if (!this.splashEl.hidden && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter')) {
+      if (this.active && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
         this.finish();
       }
     };
+    this.boundCanvasClick = () => this.finish();
 
     window.addEventListener('resize', this.boundResize);
     window.addEventListener('keydown', this.boundKeyDown);
-    this.skipBtn.addEventListener('click', () => this.finish());
-    this.canvas.addEventListener('click', () => this.finish());
+    this.skipBtn?.addEventListener('click', () => this.finish());
+    this.canvas.addEventListener('click', this.boundCanvasClick);
   }
 
   public setCrestUrl(url: string): void {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      this.crestImg = img;
+      // Pre-rasterize HD transparent Belshina shield onto a crisp 1024x1024 offscreen buffer
+      const bufSize = 1024;
+      const off = document.createElement('canvas');
+      off.width = bufSize;
+      off.height = bufSize;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+
+      octx.clearRect(0, 0, bufSize, bufSize);
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      const pad = 20;
+      const scale = Math.min(
+        (bufSize - pad * 2) / Math.max(img.naturalWidth, 1),
+        (bufSize - pad * 2) / Math.max(img.naturalHeight, 1)
+      );
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      octx.drawImage(img, (bufSize - dw) * 0.5, (bufSize - dh) * 0.5, dw, dh);
+      this.crestOffscreen = off;
+
+      const scratch = document.createElement('canvas');
+      scratch.width = bufSize;
+      scratch.height = bufSize;
+      this.sheenScratch = scratch;
     };
     img.src = url;
   }
@@ -69,21 +118,51 @@ export class IntroSplashController {
     this.reducedMotion = reduced;
   }
 
+  private resize(): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.canvas.width = Math.round(this.width * dpr);
+    this.canvas.height = Math.round(this.height * dpr);
+    this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  private seedEmbers(): void {
+    this.embers = [];
+    for (let i = 0; i < 68; i++) {
+      this.embers.push({
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: -0.35 - Math.random() * 0.85,
+        size: 1.1 + Math.random() * 2.2,
+        alpha: 0.25 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        isCrimson: i % 2 === 0,
+      });
+    }
+  }
+
   public start(): void {
     if (this.reducedMotion) {
-      this.splashEl.hidden = true;
-      this.onComplete();
+      this.finish();
       return;
     }
 
-    this.finished = false;
-    this.splashEl.hidden = false;
-    this.splashEl.classList.remove('is-exiting');
-    this.progressBar.style.transform = 'scaleX(0)';
     this.resize();
     this.seedEmbers();
-    this.startMs = performance.now();
-    this.stopLoop();
+    this.active = true;
+    this.startTime = performance.now();
+    this.rootEl.hidden = false;
+    this.rootEl.classList.remove('is-exiting', 'is-active');
+    void this.rootEl.offsetWidth;
+    this.rootEl.classList.add('is-active');
+    document.body.classList.add('intro-active');
+    if (this.progressBar) {
+      this.progressBar.style.transform = 'scaleX(0)';
+    }
+
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     this.rafId = requestAnimationFrame(this.tick);
   }
 
@@ -91,60 +170,42 @@ export class IntroSplashController {
     this.start();
   }
 
-  private resize(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.canvas.width = Math.max(1, Math.floor(w * dpr));
-    this.canvas.height = Math.max(1, Math.floor(h * dpr));
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  private seedEmbers(): void {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.embers = [];
-    for (let i = 0; i < 64; i++) {
-      this.embers.push({
-        x: Math.random() * w,
-        y: h * (0.35 + Math.random() * 0.7),
-        vx: (Math.random() - 0.5) * 0.55,
-        vy: -(0.45 + Math.random() * 1.45),
-        size: 1.2 + Math.random() * 2.6,
-        alpha: 0.25 + Math.random() * 0.7,
-        isGold: Math.random() > 0.58,
-        phase: Math.random() * Math.PI * 2,
-      });
+  public finish(): void {
+    if (!this.active) {
+      this.rootEl.hidden = true;
+      document.body.classList.remove('intro-active');
+      this.onComplete();
+      return;
     }
-  }
 
-  private stopLoop(): void {
+    this.active = false;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-  }
+    if (this.progressBar) {
+      this.progressBar.style.transform = 'scaleX(1)';
+    }
 
-  private finish(): void {
-    if (this.finished) return;
-    this.finished = true;
-    this.stopLoop();
-    this.progressBar.style.transform = 'scaleX(1)';
-    this.splashEl.classList.add('is-exiting');
+    this.rootEl.classList.add('is-exiting');
     window.setTimeout(() => {
-      this.splashEl.hidden = true;
-      this.splashEl.classList.remove('is-exiting');
+      this.rootEl.classList.remove('is-active', 'is-exiting');
+      this.rootEl.hidden = true;
+      document.body.classList.remove('intro-active');
       this.onComplete();
     }, 520);
   }
 
   private tick = (now: number): void => {
-    if (this.finished) return;
-    const elapsed = now - this.startMs;
-    const progress = Math.min(1, elapsed / this.durationMs);
-    this.progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    if (!this.active) return;
+    const elapsed = now - this.startTime;
+    const progress = clamp01(elapsed / TOTAL_DURATION_MS);
 
-    this.drawFrame(elapsed / 1000, progress);
+    if (this.progressBar) {
+      this.progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
+
+    this.drawFrame(elapsed, progress);
 
     if (progress >= 1) {
       this.finish();
@@ -153,106 +214,162 @@ export class IntroSplashController {
     this.rafId = requestAnimationFrame(this.tick);
   };
 
-  private drawFrame(t: number, progress: number): void {
+  private drawFrame(elapsedMs: number, progress: number): void {
     const ctx = this.ctx;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    if (!ctx) return;
+
+    const w = this.width;
+    const h = this.height;
     const cx = w * 0.5;
     const cy = h * 0.41;
+    const tSec = elapsedMs * 0.001;
 
-    // 1. Deep nocturnal obsidian stadium void
-    ctx.fillStyle = '#09080b';
+    // 1. Deep nocturnal obsidian stadium studio backdrop
+    ctx.fillStyle = '#0b0a0c';
     ctx.fillRect(0, 0, w, h);
 
-    // 2. Dual converging stadium floodlight beams (Crimson Left + Championship Gold Right)
-    const beamIntensity = Math.min(1, progress * 2.2);
-    const sway = Math.sin(t * 1.4) * w * 0.04;
-
+    // 2. Soft stadium floodlight beams (white + FC Belshina crimson)
+    const beamIntro = easeOutCubic(elapsedMs / 1000);
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
 
-    // Left crimson floodlight cone
-    const leftGrad = ctx.createLinearGradient(w * 0.08, 0, cx + sway, cy + 160);
-    leftGrad.addColorStop(0, `rgba(227, 24, 55, ${(0.32 * beamIntensity).toFixed(3)})`);
-    leftGrad.addColorStop(0.65, `rgba(227, 24, 55, ${(0.09 * beamIntensity).toFixed(3)})`);
-    leftGrad.addColorStop(1, 'rgba(227, 24, 55, 0)');
-    ctx.fillStyle = leftGrad;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.04, 0);
-    ctx.lineTo(w * 0.22, 0);
-    ctx.lineTo(cx + w * 0.22 + sway, h);
-    ctx.lineTo(cx - w * 0.14 + sway, h);
-    ctx.closePath();
-    ctx.fill();
+    const whiteBeamX = cx - w * 0.22 + Math.sin(tSec * 0.45) * 38;
+    const whiteGrad = ctx.createRadialGradient(
+      whiteBeamX,
+      h * 0.08,
+      10,
+      cx,
+      cy,
+      Math.max(w, h) * 0.62
+    );
+    whiteGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.085 * beamIntro).toFixed(4)})`);
+    whiteGrad.addColorStop(0.45, `rgba(240, 232, 234, ${(0.03 * beamIntro).toFixed(4)})`);
+    whiteGrad.addColorStop(1, 'rgba(11, 10, 12, 0)');
+    ctx.fillStyle = whiteGrad;
+    ctx.fillRect(0, 0, w, h);
 
-    // Right gold-white floodlight cone
-    const rightGrad = ctx.createLinearGradient(w * 0.92, 0, cx - sway, cy + 160);
-    rightGrad.addColorStop(0, `rgba(244, 197, 83, ${(0.22 * beamIntensity).toFixed(3)})`);
-    rightGrad.addColorStop(0.65, `rgba(227, 24, 55, ${(0.07 * beamIntensity).toFixed(3)})`);
-    rightGrad.addColorStop(1, 'rgba(244, 197, 83, 0)');
-    ctx.fillStyle = rightGrad;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.78, 0);
-    ctx.lineTo(w * 0.96, 0);
-    ctx.lineTo(cx + w * 0.14 - sway, h);
-    ctx.lineTo(cx - w * 0.22 - sway, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Central crimson-gold radial halo behind shield
-    const haloRadius = Math.min(w, h) * 0.34;
-    const halo = ctx.createRadialGradient(cx, cy, 12, cx, cy, haloRadius);
-    halo.addColorStop(0, `rgba(227, 24, 55, ${(0.34 * beamIntensity).toFixed(3)})`);
-    halo.addColorStop(0.5, `rgba(244, 197, 83, ${(0.1 * beamIntensity).toFixed(3)})`);
-    halo.addColorStop(1, 'rgba(9, 8, 11, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, haloRadius, 0, Math.PI * 2);
-    ctx.fill();
+    const redBeamX = cx + w * 0.2 - Math.cos(tSec * 0.38) * 34;
+    const redGrad = ctx.createRadialGradient(
+      redBeamX,
+      h * 0.82,
+      10,
+      cx,
+      cy,
+      Math.max(w, h) * 0.56
+    );
+    redGrad.addColorStop(0, `rgba(227, 24, 55, ${(0.14 * beamIntro).toFixed(4)})`);
+    redGrad.addColorStop(0.45, `rgba(145, 14, 34, ${(0.045 * beamIntro).toFixed(4)})`);
+    redGrad.addColorStop(1, 'rgba(11, 10, 12, 0)');
+    ctx.fillStyle = redGrad;
+    ctx.fillRect(0, 0, w, h);
     ctx.restore();
 
-    // 3. Rising crimson & gold stadium embers
+    // 3. Delicate horizontal architectural axis line drawing outward behind the crest
+    const axisProgress = easeOutCubic((elapsedMs - 100) / 900);
+    if (axisProgress > 0) {
+      const lineSpan = Math.min(w * 0.42, 460) * axisProgress;
+      const lineFade = 0.34 * (1 - clamp01((elapsedMs - 3000) / 800) * 0.5);
+      ctx.save();
+      const hLineGrad = ctx.createLinearGradient(cx - lineSpan, cy, cx + lineSpan, cy);
+      hLineGrad.addColorStop(0, 'rgba(227, 24, 55, 0)');
+      hLineGrad.addColorStop(0.32, `rgba(227, 24, 55, ${lineFade.toFixed(3)})`);
+      hLineGrad.addColorStop(0.5, `rgba(255, 255, 255, ${(lineFade * 1.4).toFixed(3)})`);
+      hLineGrad.addColorStop(0.68, `rgba(227, 24, 55, ${lineFade.toFixed(3)})`);
+      hLineGrad.addColorStop(1, 'rgba(227, 24, 55, 0)');
+      ctx.strokeStyle = hLineGrad;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - lineSpan, cy);
+      ctx.lineTo(cx + lineSpan, cy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Floating crimson & crisp white stadium dust embers
+    const emberFadeIn = clamp01(elapsedMs / 800);
     for (const p of this.embers) {
-      p.x += p.vx + Math.sin(t * 2 + p.phase) * 0.28;
+      p.x += p.vx;
       p.y += p.vy;
       if (p.y < -12) {
         p.y = h + 12;
         p.x = Math.random() * w;
       }
-      const flicker = 0.65 + 0.35 * Math.sin(t * 5 + p.phase);
-      ctx.fillStyle = p.isGold
-        ? `rgba(244, 197, 83, ${(p.alpha * flicker * beamIntensity).toFixed(3)})`
-        : `rgba(227, 24, 55, ${(p.alpha * flicker * beamIntensity).toFixed(3)})`;
+      const twinkle = 0.6 + 0.4 * Math.sin(tSec * 2.4 + p.phase);
+      const a = p.alpha * twinkle * emberFadeIn;
+      ctx.fillStyle = p.isCrimson
+        ? `rgba(227, 24, 55, ${(a * 0.85).toFixed(3)})`
+        : `rgba(255, 255, 255, ${(a * 0.72).toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 5. Centerpiece HD Belshina Crest with elastic reveal + diagonal specular sheen
-    if (this.crestImg) {
-      const easeOutBack = (x: number): number => {
-        const c1 = 1.45;
-        const c3 = c1 + 1;
-        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-      };
-      const revealT = Math.min(1, progress / 0.48);
-      const scale = 0.72 + 0.28 * easeOutBack(revealT);
-      const crestSize = Math.min(w * 0.42, h * 0.32, 248) * scale;
-      const drawX = cx - crestSize * 0.5;
-      const drawY = cy - crestSize * 0.5;
+    // 5. Crisp HD FC Belshina Crest Reveal — ZERO circle or square around it!
+    const revealT = easeInOutCubic((elapsedMs - 240) / 1080);
+    const scaleBoost = 0.88 + 0.12 * easeOutCubic((elapsedMs - 180) / 1380);
+    if (revealT > 0 && this.crestOffscreen && this.sheenScratch) {
+      const targetSize = Math.min(w * 0.56, h * 0.44, 360) * scaleBoost;
+      const drawX = cx - targetSize * 0.5;
+      const drawY = cy - targetSize * 0.5;
 
+      // Render crest + glossy diagonal sheen clipped strictly to the emblem's own alpha
+      const sctx = this.sheenScratch.getContext('2d');
+      if (sctx) {
+        const bw = this.sheenScratch.width;
+        const bh = this.sheenScratch.height;
+        sctx.clearRect(0, 0, bw, bh);
+        sctx.globalCompositeOperation = 'source-over';
+        sctx.drawImage(this.crestOffscreen, 0, 0);
+
+        const sheenT = clamp01((elapsedMs - 1080) / 1120);
+        if (sheenT > 0 && sheenT < 1) {
+          sctx.save();
+          sctx.globalCompositeOperation = 'source-atop';
+          const sx = -bw * 0.6 + sheenT * bw * 2.2;
+          sctx.translate(sx, bh * 0.5);
+          sctx.rotate(-0.42);
+          const sheenGrad = sctx.createLinearGradient(-bw * 0.24, 0, bw * 0.24, 0);
+          sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          sheenGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.42)');
+          sheenGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.72)');
+          sheenGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.36)');
+          sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          sctx.fillStyle = sheenGrad;
+          sctx.fillRect(-bw * 0.24, -bh * 1.4, bw * 0.48, bh * 2.8);
+          sctx.restore();
+        }
+      }
+
+      // Soft crimson-white backlit aura strictly behind emblem
+      const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, targetSize * 0.68);
+      glow.addColorStop(0, `rgba(227, 24, 55, ${(0.22 * revealT).toFixed(3)})`);
+      glow.addColorStop(0.6, `rgba(255, 255, 255, ${(0.05 * revealT).toFixed(3)})`);
+      glow.addColorStop(1, 'rgba(11, 10, 12, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(cx - targetSize, cy - targetSize, targetSize * 2, targetSize * 2);
+
+      // Vertical curtain reveal of the crisp transparent crest
+      const revealH = targetSize * (0.14 + 0.86 * revealT);
       ctx.save();
-      ctx.globalAlpha = Math.min(1, progress * 3.1);
-      ctx.shadowColor = 'rgba(227, 24, 55, 0.58)';
+      ctx.beginPath();
+      ctx.rect(drawX - 8, drawY + (targetSize - revealH) * 0.5, targetSize + 16, revealH + 16);
+      ctx.clip();
+      ctx.globalAlpha = easeOutCubic(revealT) * (1 - clamp01((progress - 0.92) / 0.08));
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
       ctx.shadowBlur = 32;
-      ctx.drawImage(this.crestImg, drawX, drawY, crestSize, crestSize);
+      ctx.shadowOffsetY = 14;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(this.sheenScratch, drawX, drawY, targetSize, targetSize);
       ctx.restore();
     }
   }
 
   public dispose(): void {
-    this.stopLoop();
+    this.active = false;
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.boundResize);
     window.removeEventListener('keydown', this.boundKeyDown);
+    this.canvas.removeEventListener('click', this.boundCanvasClick);
   }
 }

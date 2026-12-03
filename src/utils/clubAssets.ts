@@ -1,6 +1,6 @@
 import type {KitType} from '../data/storeData.ts';
 
-export const CUSTOM_BELSHINA_CREST_HD_PATH = '/assets/belshina/belshina_crest_hd.jpg';
+export const CUSTOM_BELSHINA_CREST_HD_PATH = '/assets/belshina/belshina_crest_hd.png';
 export const CUSTOM_BELSHINA_CREST_ORIG_PATH = '/assets/aistudio/logo_5e46f956.png';
 export const CUSTOM_STADIUM_BG_PATH = '/assets/aistudio/fon_38a11cdf.jpg';
 
@@ -69,108 +69,15 @@ export const FALLBACK_STADIUM_BG_URL = svgToDataUrl(`
 `);
 
 /**
- * Loads the HD Belshina crest JPEG and removes ONLY the outer dark obsidian pixels
- * connected to the 4 image corners (stopping cleanly at the metallic gold shield border)
- * so the crest floats on a 100% transparent silhouette in 3D, splash screen, and badges.
+ * Resolves the pre-cut 1024x1024 transparent HD Belshina crest PNG with instant fallback.
  */
 export async function resolveTransparentHdCrest(): Promise<string> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const w = Math.min(img.naturalWidth || 768, 1024);
-        const h = Math.min(img.naturalHeight || 768, 1024);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(CUSTOM_BELSHINA_CREST_ORIG_PATH);
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        const visited = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        let qHead = 0;
-        let qTail = 0;
-
-        const isOuterDark = (idx: number): boolean => {
-          const o = idx * 4;
-          const r = d[o];
-          const g = d[o + 1];
-          const b = d[o + 2];
-          // Outer obsidian background has very low brightness and low gold/crimson saturation
-          const maxC = Math.max(r, g, b);
-          const minC = Math.min(r, g, b);
-          return maxC < 58 && maxC - minC < 28;
-        };
-
-        const enqueue = (x: number, y: number) => {
-          if (x < 0 || y < 0 || x >= w || y >= h) return;
-          const idx = y * w + x;
-          if (visited[idx]) return;
-          if (!isOuterDark(idx)) return;
-          visited[idx] = 1;
-          queue[qTail++] = idx;
-        };
-
-        // Seed all 4 border edges
-        for (let x = 0; x < w; x++) {
-          enqueue(x, 0);
-          enqueue(x, h - 1);
-        }
-        for (let y = 0; y < h; y++) {
-          enqueue(0, y);
-          enqueue(w - 1, y);
-        }
-
-        while (qHead < qTail) {
-          const idx = queue[qHead++];
-          d[idx * 4 + 3] = 0;
-          const x = idx % w;
-          const y = (idx - x) / w;
-          enqueue(x + 1, y);
-          enqueue(x - 1, y);
-          enqueue(x, y + 1);
-          enqueue(x, y - 1);
-        }
-
-        // 1px soft anti-alias feather on pixels bordering transparent background
-        for (let y = 1; y < h - 1; y++) {
-          for (let x = 1; x < w - 1; x++) {
-            const idx = y * w + x;
-            if (visited[idx]) continue;
-            const touchesClear =
-              visited[idx - 1] ||
-              visited[idx + 1] ||
-              visited[idx - w] ||
-              visited[idx + w];
-            if (touchesClear) {
-              const o = idx * 4;
-              const lum = (d[o] + d[o + 1] + d[o + 2]) / 3;
-              if (lum < 72) {
-                d[o + 3] = Math.round(Math.max(0, Math.min(255, ((lum - 24) / 48) * 255)));
-              }
-            }
-          }
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        resolve(canvas.toDataURL('image/png'));
-      } catch {
-        resolve(CUSTOM_BELSHINA_CREST_ORIG_PATH);
-      }
-    };
-    img.onerror = () => {
-      void resolveImageWithFallback(CUSTOM_BELSHINA_CREST_ORIG_PATH, FALLBACK_BELSHINA_CREST_URL).then(
-        resolve
-      );
-    };
-    img.src = CUSTOM_BELSHINA_CREST_HD_PATH;
-  });
+  const hd = await resolveImageWithFallback(
+    CUSTOM_BELSHINA_CREST_HD_PATH,
+    CUSTOM_BELSHINA_CREST_ORIG_PATH
+  );
+  if (hd === CUSTOM_BELSHINA_CREST_HD_PATH) return hd;
+  return resolveImageWithFallback(CUSTOM_BELSHINA_CREST_ORIG_PATH, FALLBACK_BELSHINA_CREST_URL);
 }
 
 export async function resolveImageWithFallback(
@@ -211,7 +118,7 @@ const CLUB_BADGE_COLORS: Record<string, [string, string, string]> = {
 
 export function getClubCrestSvg(clubId: string, customBelshinaCrestUrl?: string): string {
   if (clubId === 'belshina') {
-    const src = customBelshinaCrestUrl || CUSTOM_BELSHINA_CREST_ORIG_PATH;
+    const src = customBelshinaCrestUrl || CUSTOM_BELSHINA_CREST_HD_PATH;
     return `<img src="${src}" alt="ФК Белшина" class="table-club-crest-img" />`;
   }
   const [c1, c2, code] = CLUB_BADGE_COLORS[clubId] ?? ['#3a3a42', '#e5e7eb', clubId.slice(0, 2).toUpperCase()];
